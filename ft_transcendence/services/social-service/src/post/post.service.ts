@@ -1,44 +1,23 @@
-import { BadRequestException, ForbiddenException, Injectable, NotFoundException, UnsupportedMediaTypeException } from "@nestjs/common";
+import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from "@nestjs/common";
 import { PostDto, UpdatePostDto } from "./dtos/post.dto.js";
+import { PrismaModule } from "../prisma/prisma.module.js";
 import { PrismaService } from "../prisma/prisma.service.js";
+import { ClubDto } from "../club/dtos/club.dto.js";
 import { MediaType } from "../generated/prisma/enums.js";
-import { join } from 'node:path';
-import { fileTypeFromBuffer, fileTypeFromFile } from "../../node_modules_backup/file-type/source/index.js";
+import { create } from "domain";
 import { unlink } from 'node:fs/promises';
+import { join } from 'node:path';
 import { unlinkSync } from "node:fs";
+import { take } from "rxjs";
+
 @Injectable()
 export class PostService {
 
-    constructor(private readonly prisma: PrismaService) { }
+    constructor(private readonly prisma: PrismaService){}
 
-    public async sharePost(postDto: PostDto, userId: number, file: Express.Multer.File) {
-        const allowedMimeTypes = [
-            'image/png',
-            'image/jpeg',
-            'image/webp',
-            'video/mp4',
-            'video/webm',
-        ];
-        
-        const { content } = postDto;
-        try
-        {
-            const fileBinary = await fileTypeFromFile(file.path);
-    
-            if (!fileBinary || !allowedMimeTypes.includes(fileBinary.mime)) {
-                throw new UnsupportedMediaTypeException('Unknown file type');
-            }
-        }
-        catch (error)
-        {
-            try{
-                await unlink(file.path);
-            }catch (deleteError){
-                console.error('Failed to delete file:', deleteError);
-            }
-            throw error;
-        }
-
+    public async sharePost(postDto: PostDto, userId: number, file: Express.Multer.File)
+    {
+        const {content} = postDto;
 
         const club = await this.prisma.club.findUnique({
             where: { userId }
@@ -48,8 +27,8 @@ export class PostService {
             throw new NotFoundException("Club profile not found");
 
         let typeM: MediaType = file.mimetype.startsWith('video/')
-            ? 'VIDEO'
-            : 'IMAGE';
+        ? 'VIDEO'
+        : 'IMAGE';
 
         const newPost = await this.prisma.post.create({
             data: {
@@ -57,21 +36,22 @@ export class PostService {
                 content,
                 media: {
                     create: {
-                        url: file.path,
+                        url:  file.path,
                         type: typeM,
-                    },
-                }
+                        },
+                    }
             },
             include: {
                 media: true
             }
         })
-
+        
         return ({ newPost });
     }
 
-    public async updatePost(updatePostDto: UpdatePostDto, postId: number, userId: number, file: Express.Multer.File) {
-        const { content } = updatePostDto;
+    public async updatePost(updatePostDto: UpdatePostDto, postId: number, userId: number, file: Express.Multer.File)
+    {
+        const {content} = updatePostDto;
 
         const club = await this.prisma.club.findUnique({
             where: { userId }
@@ -102,46 +82,48 @@ export class PostService {
                 id: postId,
             },
             data: {
-                ...(content !== undefined && { content }),
+                ...(content !== undefined && {content}),
                 ...(file && {
                     media: post.media[0]
-                        ? {
-                            update: {
-                                where: {
-                                    id: post.media[0].id
-                                },
-                                data: {
-                                    url: file.path,
-                                    type: file.mimetype.startsWith('video/') ? 'VIDEO' : 'IMAGE'
-                                }
+                    ? {
+                        update: {
+                            where: {
+                                id: post.media[0].id
+                            },
+                            data: {
+                                url: file.path,
+                                type: file.mimetype.startsWith('video/') ? 'VIDEO':'IMAGE'
                             }
                         }
-                        : {
-                            create: {
-                                url: file.path,
-                                type: file.mimetype.startsWith('video/') ? 'VIDEO' : 'IMAGE',
-                            },
-                        }
+                    }
+                    :{
+                        create: {
+                        url:  file.path,
+                        type: file.mimetype.startsWith('video/') ? 'VIDEO':'IMAGE',
+                        },
+                    } 
                 })
             },
             include: {
                 media: true
             }
-
+            
         })
-        if (file && oldMedia) {
-            try {
+        if (file && oldMedia)
+        {
+            try{
                 const imagePath = join(process.cwd(), `./${oldMedia}`)
                 unlinkSync(imagePath);
-            } catch {
+            }catch {
                 throw new BadRequestException('<Custom>: The file is already removed from server')
             }
         }
-
+        
         return ({ updatedPost });
     }
 
-    public async deletePost(postId: number, userId: number) {
+    public async deletePost(postId: number, userId: number)
+    {
         const club = await this.prisma.club.findUnique({
             where: { userId }
         })
@@ -157,6 +139,7 @@ export class PostService {
 
         if (!post)
             throw new NotFoundException("The post deosn't exist");
+        console.log(`-- ${post?.clubId} !== ${club.id}`)
         if (post?.clubId !== club.id)
             throw new ForbiddenException('You cannot delete post of someone else');
 
@@ -166,28 +149,25 @@ export class PostService {
             }
         })
         // console.log(`${post.media.length}`)
-        try {
+        try{
             const imagePath = join(process.cwd(), `./${post.media[0].url}`)
             unlinkSync(imagePath);
 
-        } catch {
+        }catch {
             return ({ message: "The Post have already removed from the server" })
         }
 
         return ({ message: "The Post deleted successfully" })
     }
 
-    public async getPost(postId: number, userId: number) {
-
+    public async    getPost(postId: number, userId: number){
+        
         const post = await this.prisma.post.findUnique({
             where: { id: postId },
             include: {
                 media: true,
                 _count: {
-                    select: {
-                        reactions: true,
-                        comments: true
-                    }
+                    select: { reactions: true }
                 }
             }
         })
@@ -196,7 +176,8 @@ export class PostService {
             throw new NotFoundException('post Not found');
         let isLiked: boolean = false;
 
-        if (userId !== undefined) {
+        if ( userId !== undefined)
+        {
             const reaction = await this.prisma.reaction.findUnique({
                 where: {
                     userId_postId: {
@@ -209,11 +190,11 @@ export class PostService {
                 isLiked = true;
         }
 
-        return ({ post, isLiked });
+        return ( {post, isLiked} );
     }
-
+    
     public async getAllPosts(cursor: number | undefined, userId: number) {
-
+        
         const limit = 3;
 
         const posts = await this.prisma.post.findMany({
@@ -224,15 +205,12 @@ export class PostService {
                 })
             },
             take: limit + 1,
-
+            
             orderBy: { id: 'desc' },
             include: {
                 media: true,
                 _count: {
-                    select: {
-                        reactions: true,
-                        comments: true
-                    }
+                    select: { reactions: true }
                 },
                 reactions: {
                     where: { userId },
@@ -241,17 +219,17 @@ export class PostService {
             }
         })
 
-        // if (!posts.at(0))
-        //     throw new NotFoundException('posts Not found');
+        if (!posts.at(0))
+            throw new NotFoundException('posts Not found');
 
         const hasMorePosts: boolean = posts.length > limit;
-
+        
         if (hasMorePosts)
             posts.pop();
 
         const nextCursor = hasMorePosts ?
-            posts[limit - 1].id
-            : null
+                            posts[limit - 1].id
+                            : null
         const likedposts = posts.map((post) => {
             const { reactions, ...postData } = post;
             return ({
@@ -259,7 +237,8 @@ export class PostService {
                 isLiked: reactions.length > 0
             })
         })
-        return ({ posts: likedposts, hasMorePosts, nextCursor });
+
+        return ( { posts: likedposts, hasMorePosts, nextCursor } );
     }
 
 

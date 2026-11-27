@@ -8,10 +8,8 @@ RUN npm ci
 
 COPY . .
 
-RUN npx prisma generate
-
-RUN npm run build
+COPY --chmod=755 tools/auth_scr.sh /auth_scr.sh
 
 EXPOSE 3000
 
-CMD ["node" , "dist/main.ts"]
+ENTRYPOINT ["/auth_scr.sh"]

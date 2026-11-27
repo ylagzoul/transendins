@@ -8,10 +8,8 @@ RUN npm ci
 
 COPY . .
 
-RUN npx prisma generate
-
-RUN npm run build
+COPY --chmod=755 tools/social_scr.sh /social_scr.sh
 
 EXPOSE 3000
 
-CMD ["node" , "dist/main.ts"]
+ENTRYPOINT ["/social_scr.sh"]

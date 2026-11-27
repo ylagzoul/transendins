@@ -4,17 +4,17 @@ import { RegisterDto } from "./dtos/register.dto.js";
 
 
 
-@Controller('auth')
+@Controller('api/user')
 export class UserController {
     constructor (private readonly userService: UserService){}
 
-    @Post('register')
+    @Post('auth/register')
     public register(@Body() body: RegisterDto){
         return (this.userService.register(body))
     }
 
 
-    @Post('login')
+    @Post('auth/login')
     @HttpCode(HttpStatus.OK)
     public login(@Body() body: RegisterDto){
         return (this.userService.login(body))

@@ -18,7 +18,7 @@ export class PostController {
     @Post('api/club/post')
     @UseInterceptors(FileInterceptor('file', {
         storage: diskStorage({
-            destination: './upload',
+            destination: './images',
             filename: (req, file, cb) => {
                 const prefix = `${Date.now()}-${Math.random()*100000}`
                 const filename = `${prefix}-${file.originalname}`;
@@ -51,7 +51,7 @@ export class PostController {
     @Patch('api/club/post/:id')
     @UseInterceptors(FileInterceptor('file', {
         storage: diskStorage({
-            destination: './upload',
+            destination: './images',
             filename: (req, file, cb) => {
                 const prefix = `${Date.now()}-${Math.random()*100000}`
                 const filename = `${prefix}-${file.originalname}`;
@@ -118,7 +118,6 @@ export class PostController {
         @Req() request: AuthRequest
     ){
         const payload = request.user;
-        console.log(payload);
         return (this.postService.getAllPosts(cursor, payload.sub));
     }
 

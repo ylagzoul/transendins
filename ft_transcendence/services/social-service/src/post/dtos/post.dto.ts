@@ -3,9 +3,7 @@ import { IsNotEmpty, IsOptional, IsString, MaxLength } from "class-validator";
 
 export class PostDto {
     
-    @MaxLength(250, {
-        message: 'The description is too Large !',
-    })
+    @MaxLength(250)
     @IsNotEmpty()
     @IsString()
     content: string;
