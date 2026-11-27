@@ -1,13 +1,16 @@
 
 "use client";
 import Image from "next/image";
-import { Share2, Grid3X3, Tag,Heart, MessageCircle, Bell} from "lucide-react";
+import { Share2, Grid3X3, Bookmark ,Heart, MessageCircle, Bell} from "lucide-react";
 import { useState } from "react";
+import ImagePost from "@/components/ImagePost";
+
 
 export default function ProfilePage() {
 
   const [activeTab, setActiveTab] = useState("posts");
   const [userTab, setuserTab] = useState(true);
+  
 
   return (
     <main className="min-h-screen bg-[#ebebeb] p-4">
@@ -88,28 +91,29 @@ export default function ProfilePage() {
 
             <button 
               type="button"
-              onClick={() => setActiveTab("taggend")}
+              onClick={() => setActiveTab("Saved")}
               className={`text-[#6B7280] pb-3 flex items-center gap-3 ${
-                activeTab === "taggend" ? "font-semibold text-[#0055FF] border-b-[3px] border-[#0055FF] pb-3" : "text-[#6B7280] pb-3" }`}
+                activeTab === "Saved" ? "font-semibold text-[#0055FF] border-b-[3px] border-[#0055FF] pb-3" : "text-[#6B7280] pb-3" }`}
             >
-              <Tag className="w-4 h-4"/>
-              Taggend
+              <Bookmark className="w-4 h-4"/>
+              Saved Posts
             </button>
           </div>
 
           <div className="border-t border-[#E5E7EB] p-6"/>
-
+          
           <div className="grid grid-cols-3 gap-0.5">
-            <div className="relative aspect-[3/4]"> <Image src="/images/posts1.png" alt="Football photo" fill className="object-cover"/> </div>
-            <div className="relative aspect-[3/4]"> <Image src="/images/posts2.png" alt="Football photo" fill className="object-cover"/> </div>
-            <div className="relative aspect-[3/4]"> <Image src="/images/posts3.png" alt="Football photo" fill className="object-cover"/> </div>
-            <div className="relative aspect-[3/4]"> <Image src="/images/posts4.png" alt="Football photo" fill className="object-cover"/> </div>
-            <div className="relative aspect-[3/4]"> <Image src="/images/posts5.png" alt="Football photo" fill className="object-cover"/> </div>
-            <div className="relative aspect-[3/4]"> <Image src="/images/posts6.png" alt="Football photo" fill className="object-cover"/> </div>
-            <div className="relative aspect-[3/4]"> <Image src="/images/posts1.png" alt="Football photo" fill className="object-cover"/> </div>
-            <div className="relative aspect-[3/4]"> <Image src="/images/posts3.png" alt="Football photo" fill className="object-cover"/> </div>
-            <div className="relative aspect-[3/4]"> <Image src="/images/posts5.png" alt="Football photo" fill className="object-cover"/> </div>
+            
+            <ImagePost src="/images/cover.png" alt="Football photo 1" />
+            <ImagePost src="/images/posts2.png" alt="Football photo 2" />
+            <ImagePost src="/images/posts3.png" alt="Football photo 3" />
+            <ImagePost src="/images/posts4.png" alt="Football photo 4" />
+            <ImagePost src="/images/posts5.png" alt="Football photo 5" />
+            <ImagePost src="/images/posts6.png" alt="Football photo 6" />
+            <ImagePost src="/images/posts1.png" alt="Football photo 7" />
+            <ImagePost src="/images/posts3.png" alt="Football photo 8" />
           </div>
+
           
         </div>
 
